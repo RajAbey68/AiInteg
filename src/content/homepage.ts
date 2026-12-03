@@ -11,13 +11,13 @@ export const homepageCopy = {
   hooks: [
     {
       id: "outcome-contrast",
-      headline: "We don't sell powerpoints. We don't deliver speculative pilots.",
+      headline: "We don't deliver speculative pilots or slide-deck recommendations.",
       body: "A consultancy hands you a plan and invoices you for the thinking. We hand you a system and invoice you for the delivery. We engineer resilient, production-ready AI pipelines that own business outcomes. If it does not run in production, we have not finished.",
       subhook: "Resilient, production-ready AI. We own what ships.",
     },
     {
       id: "workflow-reality",
-      headline: "Your team spends up to 20% of their billable week hunting for information.",
+      headline: "Your team spends up to 20% of their billable week hunting for information (McKinsey, The Social Economy).",
       body: "Professional services firms are drowning in fragmented data silos, emails, and PDFs. We build the private, secure semantic search and document reasoning systems that return those hours to your bottom line safely, without exposing your data to public models.",
       subhook: "Private semantic search. Safe retrieval. Billable hours saved.",
     },
@@ -30,7 +30,7 @@ export const homepageCopy = {
   ],
 
   // Vendor-gap hook — approved P0 copy.
-  vendorGapHook: "Harvey. Copilot. Clio. Great tools. Zero implementation support.",
+  vendorGapHook: "Harvey. Copilot. Clio. Great practice tools, but who pays the adoption tax.",
 
   // Analogy line appended to the rendered hook — approved P0 copy.
   hookAnalogy:

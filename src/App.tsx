@@ -299,8 +299,7 @@ export function App() {
                   </h2>
                   <p className="text-base text-zinc-400 leading-relaxed font-light">
                     Professional services require 100% predictable, audit-ready data. Here is how we
-                    enforce deterministic rules on top of probabilistic AI models to prevent
-                    hallucinations and PII leaks.
+                    enforce deterministic rules on top of probabilistic AI models — designed to catch hallucinations and PII before they ship.
                   </p>
                 </div>
 
@@ -1114,6 +1113,20 @@ export function App() {
           )}
         </div>
 
+        {/* Know-How (KT / Knowledge Transfer) Section */}
+        <section aria-label="Know-How" className="border-t border-white/5 py-12 px-6 md:px-12 bg-zinc-950/50">
+          <div className="max-w-container-max mx-auto">
+            <h2 className="text-lg font-bold mb-4 text-zinc-100" style={{ fontFamily: "var(--font-body)" }}>Know-How (KT)</h2>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-sm">
+              <li><a href="/djs-law-proposal.html" className="text-zinc-400 hover:text-white underline underline-offset-4 transition-colors">Proposal &amp; Delivery Docs</a></li>
+              <li><a href="/privacy.html" className="text-zinc-400 hover:text-white underline underline-offset-4 transition-colors">Privacy Policy</a></li>
+              <li><a href="/llms.txt" className="text-zinc-400 hover:text-white underline underline-offset-4 transition-colors">LLM Context (llms.txt)</a></li>
+              <li><a href="/sitemap.xml" className="text-zinc-400 hover:text-white underline underline-offset-4 transition-colors">Sitemap</a></li>
+              <li><a href="/robots.txt" className="text-zinc-400 hover:text-white underline underline-offset-4 transition-colors">Robots</a></li>
+            </ul>
+          </div>
+        </section>
+
         {/* Footer */}
         <footer className="border-t border-white/5 py-10 bg-zinc-950 px-6 md:px-12 w-full">
           <div className="max-w-container-max mx-auto flex flex-col md:flex-row justify-between items-center gap-6 text-sm text-zinc-500">
@@ -1417,7 +1430,7 @@ export function App() {
                   Business studies show that office staff spend an average of{" "}
                   <strong>1.8 hours every day</strong> (nearly 20% of their working week) just
                   searching for files, retrieving documents, and dealing with administrative
-                  clutter.
+                  clutter. <em className="not-italic">Source: McKinsey — The Social Economy.</em>
                 </p>
               </div>
 
@@ -1428,7 +1441,7 @@ export function App() {
                 <p>
                   When work is not tracked automatically, small tasks like phone calls, quick
                   replies, and client updates get forgotten. Research indicates companies lose over{" "}
-                  <strong>20% of their billable capacity</strong> to these untracked minutes.
+                  <strong>20% of their billable capacity</strong> to these untracked minutes. <em className="not-italic">Source: SPI Research — Professional Services Maturity Benchmark.</em>
                 </p>
               </div>
 
@@ -1438,7 +1451,7 @@ export function App() {
                 </h3>
                 <p>
                   Not every hour saved becomes a paid hour. Industry benchmarks show that businesses
-                  collect around <strong>85%</strong> of their recorded work. We apply a
+                  collect around <strong>85%</strong> of their recorded work. <em className="not-italic">Source: Industry benchmarks (Eagle Rock CFO; Numetix).</em> We apply a
                   conservative <strong>75% realization rate</strong> in our default calculation to
                   keep your projections realistic.
                 </p>

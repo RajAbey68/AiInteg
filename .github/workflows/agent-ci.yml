@@ -1,0 +1,49 @@
+name: Agent CI — type-check, lint, test, security, build
+on:
+  pull_request:
+    branches: [main, release]
+  push:
+    branches: [main, release]
+
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+
+jobs:
+  agent-ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Detect project type
+        id: detect
+        run: |
+          if [ -f package.json ]; then
+            echo "type=node" >> $GITHUB_OUTPUT
+          elif [ -f requirements.txt ] || [ -f pyproject.toml ] || [ -f setup.py ]; then
+            echo "type=python" >> $GITHUB_OUTPUT
+          elif [ -f Cargo.toml ]; then
+            echo "type=rust" >> $GITHUB_OUTPUT
+          elif [ -f Gemfile ]; then
+            echo "type=ruby" >> $GITHUB_OUTPUT
+          else
+            echo "type=unknown" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Setup Node
+        if: steps.detect.outputs.type == 'node'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Setup Python
+        if: steps.detect.outputs.type == 'python'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+    ...[truncated]
