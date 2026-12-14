@@ -45,3 +45,20 @@ __pycache__/
 
 # graft's local graph cache — regenerable, not committed (run `graft build`).
 /graft/
+
+# oah gate ledgers record local paths and command output; the committed summary is GATES.summary.md.
+.oah/tasks/*/GATES.md
+# Local secret files: keep keys in your environment or OS keychain, never in the repository.
+.env.*
+*.pem
+*.key
+.oah/secrets*
+# Claude Code's local settings: local MCP approvals and oah's local hooks.
+.claude/settings.local.json
+.claude/settings.local.json.oah.bak
+# Obsidian editor UI state (open panes, graph zoom); added by oah init.
+**/.obsidian/workspace*.json
+**/.obsidian/workspace
+# The project copy of unlazy that oah init installed; it is a git checkout of its own.
+.agents/skills/unlazy/
+.gates/

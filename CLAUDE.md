@@ -53,3 +53,4 @@ RLS enabled on every table — no exceptions.
 - [ ] Playwright suite passing (6 tests)
 - [ ] Supabase migration 001_initial_schema.sql applied to project
 - [ ] PR reviewed by second reviewer (four-eyes)
+@AGENTS.md
