@@ -436,6 +436,37 @@ describe("App", () => {
     expect(screen.getByText("£576,000")).toBeInTheDocument();
   });
 
+  it("caps the project description at the 300-character intake schema limit", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /Scope your project/i }));
+    const textarea = screen.getByLabelText("What do you want built?");
+    expect(textarea).toHaveAttribute("maxLength", "300");
+  });
+
+  it("rejects a project description longer than 300 characters and does not call the API", async () => {
+    const mockFetch = vi.fn();
+    vi.stubGlobal("fetch", mockFetch);
+
+    const { container } = render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /Scope your project/i }));
+    fillForm();
+    fireEvent.change(screen.getByLabelText("What do you want built?"), {
+      target: { value: "a".repeat(301) },
+    });
+    fireEvent.click(screen.getByLabelText(/We use these details/i));
+
+    const form = container.querySelector("form");
+    if (!form) throw new Error("Form not found");
+    fireEvent.submit(form);
+
+    expect(
+      screen.getByText(/Project description too long \(300 characters max\)\./)
+    ).toBeInTheDocument();
+    expect(mockFetch).not.toHaveBeenCalled();
+
+    vi.unstubAllGlobals();
+  });
+
   it("pre-fills the scoping description textarea when clicking template buttons", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: /Scope your project/i }));

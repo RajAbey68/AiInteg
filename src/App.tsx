@@ -91,6 +91,10 @@ export function App() {
       setError("Enter a valid email address so we can reply.");
       return;
     }
+    if (formData.what_to_build.length > 300) {
+      setError("Project description too long (300 characters max).");
+      return;
+    }
     // Double-submit guard — ref catches re-entry before React re-renders the disabled button.
     if (submittingRef.current) {
       return;
@@ -1294,6 +1298,7 @@ export function App() {
                   <textarea
                     id="what_to_build"
                     required
+                    maxLength={300}
                     rows={3}
                     value={formData.what_to_build}
                     onChange={handleInputChange}
