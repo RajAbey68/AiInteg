@@ -1,29 +1,11 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
-
-function getCorsHeaders(req: Request) {
-  const origin = req.headers.get("origin") || "";
-  const allowedOrigins = [
-    "https://ai-integ.com",
-    "https://www.ai-integ.com",
-    "https://asimov-ai.org",
-  ];
-
-  let allowOrigin = "https://ai-integ.com";
-  if (
-    allowedOrigins.includes(origin) ||
-    origin.startsWith("http://localhost:") ||
-    origin.startsWith("http://127.0.0.1:")
-  ) {
-    allowOrigin = origin;
-  }
-
-  return {
-    "Access-Control-Allow-Origin": allowOrigin,
-    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-  };
-}
+import {
+  getCorsHeaders,
+  isAllowedMethod,
+  publicErrorBody,
+  validateIntakePayload,
+} from "./intake.ts";
 
 serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
@@ -31,6 +13,13 @@ serve(async (req) => {
   // CORS Preflight
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
+  }
+
+  if (!isAllowedMethod(req.method)) {
+    return new Response(JSON.stringify({ success: false, error: "Method not allowed" }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      status: 405,
+    });
   }
 
   try {
@@ -44,17 +33,6 @@ serve(async (req) => {
     const supabaseClient = createClient(supabaseUrl, supabaseServiceRoleKey);
 
     const payload = await req.json();
-    const {
-      full_name,
-      organisation,
-      email,
-      sector,
-      what_to_build,
-      priority_callback,
-      concern,
-      referral_source,
-      skool_tier,
-    } = payload;
 
     // Honeypot — bots fill the hidden "fax_number" field. Pretend success, store nothing.
     if (payload.fax_number) {
@@ -65,37 +43,35 @@ serve(async (req) => {
     }
 
     // Server-side validation — never trust the client.
-    const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (typeof email !== "string" || email.length > 254 || !EMAIL_PATTERN.test(email)) {
-      return new Response(JSON.stringify({ success: false, error: "Valid email required" }), {
+    const validated = validateIntakePayload(payload);
+    if (!validated.ok) {
+      return new Response(JSON.stringify({ success: false, error: validated.error }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
         status: 400,
       });
     }
-    const freeText = String(what_to_build || concern || "");
-    if (freeText.length > 1000) {
-      return new Response(
-        JSON.stringify({
-          success: false,
-          error: "Project description too long (1000 characters max)",
-        }),
-        {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-          status: 400,
-        }
-      );
-    }
+
+    const {
+      full_name,
+      organisation,
+      email,
+      sector,
+      what_to_build,
+      priority_callback,
+      referral_source,
+      skool_tier,
+    } = validated.value;
 
     // 1. Insert into database using Service Role (bypassing RLS)
     const { data: dbData, error: dbError } = await supabaseClient
       .from("intake_submissions")
       .insert({
-        full_name: full_name || "Anonymous Prospect",
-        organisation: organisation || "",
+        full_name,
+        organisation,
         email,
-        sector: sector || "",
-        what_to_build: (freeText || "Not specified").substring(0, 300),
-        priority_callback: !!priority_callback,
+        sector,
+        what_to_build,
+        priority_callback,
       })
       .select()
       .single();
@@ -106,7 +82,7 @@ serve(async (req) => {
 
     // 1.5. Optional Skool referral tracking insert (non-blocking)
     let referralId: string | null = null;
-    const refSource = String(referral_source || "").toLowerCase();
+    const refSource = referral_source.toLowerCase();
     if (refSource.includes("skool") || skool_tier) {
       let tier = "firm";
       if (["firm", "individual", "partner"].includes(skool_tier)) {
@@ -177,9 +153,10 @@ serve(async (req) => {
       status: 200,
     });
   } catch (error) {
-    return new Response(JSON.stringify({ success: false, error: error.message }), {
+    console.error(JSON.stringify({ event: "lead_intake_failed", error: String(error) }));
+    return new Response(JSON.stringify(publicErrorBody(error)), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
-      status: 400,
+      status: 500,
     });
   }
 });
